@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Codici di embed - data center in Italia</title>
+<!-- 2026-11-30: codici iframe per incorporare i tre grafici di index.html (modalità ?embed=...). L'anteprima usa percorsi relativi,
+     il codice da copiare usa l'indirizzo pubblico su GitHub Pages. -->
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,700;8..60,800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root { --testo: #1a1a1a; --testo-2: #5c5c5c; --linea: #d9d9d9; --rosso: #c8102e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--testo); font: 17px/1.55 "Source Serif 4", Georgia, serif; }
+  .pagina { max-width: 860px; margin: 0 auto; padding: 0 16px 40px; }
+  .testata { border-top: 8px solid var(--rosso); border-bottom: 1px solid var(--testo); padding: 18px 0 16px; margin-bottom: 28px; }
+  .occhiello { font: 600 .8rem/1.2 Oswald, sans-serif; text-transform: uppercase; letter-spacing: .08em; color: var(--rosso); margin: 0 0 8px; }
+  h1 { font-weight: 800; font-size: clamp(1.7rem, 5vw, 2.6rem); line-height: 1.05; margin: 0 0 10px; }
+  h2 { font-size: 1.4rem; margin: 0 0 6px; }
+  section { border-top: 3px solid var(--testo); padding-top: 12px; margin-bottom: 48px; }
+  .codice { display: flex; gap: 8px; align-items: stretch; margin: 10px 0 16px; }
+  textarea { flex: 1; font: 12px/1.45 Consolas, monospace; height: 120px; padding: 8px; border: 1px solid var(--linea); resize: vertical; }
+  button { font: 500 .8rem Oswald, sans-serif; text-transform: uppercase; letter-spacing: .06em; background: var(--testo); color: #fff; border: 0;
+    padding: 0 14px; cursor: pointer; min-width: 90px; }
+  button.fatto { background: var(--rosso); }
+  .anteprima { border: 1px dashed var(--linea); padding: 12px; }
+  .nota { font-size: .86rem; color: var(--testo-2); }
+  code { font-size: .85em; }
+</style>
+</head>
+<body>
+<main class="pagina">
+  <header class="testata">
+    <p class="occhiello">Data center in Italia · codici di embed</p>
+    <h1>Come incorporare i grafici</h1>
+    <p class="nota">Ogni grafico si incorpora con un iframe. Lo script che segue l'iframe adatta l'altezza al contenuto (sul telefono la mappa e le foto si allungano); se il sistema editoriale non accetta script, basta l'iframe: resta l'altezza fissa indicata, che va bene su desktop. Lo script è lo stesso per tutti e tre i grafici e, se sono nello stesso articolo, basta inserirlo una volta.</p>
+  </header>
+  <div id="elenco"></div>
+</main>
+<script>
+const BASE = "https://davidoffdado.github.io/datacenter/";
+const GRAFICI = [
+  { id: "mappa", titolo: "I data center in Italia, accesi e in arrivo", altezza: 1250 },
+  { id: "lombardia", titolo: "Quasi tutti i cantieri sono in Lombardia", altezza: 1450 },
+  { id: "prima-dopo", titolo: "Prima i campi, poi i data center", altezza: 1020 },
+  { id: "scenari", titolo: "Quanto consumeranno, a seconda di quanti progetti si fanno", altezza: 820 },
+];
+const RIDIMENSIONA = `<script>
+window.addEventListener("message", function (e) {
+  if (e.origin !== "https://davidoffdado.github.io" || !e.data || e.data.tipo !== "dc-altezza") return;
+  document.querySelectorAll("iframe[data-dc-embed]").forEach(function (f) {
+    if (f.contentWindow === e.source) f.style.height = e.data.altezza + "px";
+  });
+});
+<\/script>`;
+const codice = (g) => `<iframe src="${BASE}?embed=${g.id}" title="${g.titolo}" data-dc-embed="${g.id}" loading="lazy" scrolling="no" style="width:100%;height:${g.altezza}px;border:0;display:block"></iframe>\n` + RIDIMENSIONA;
+
+const elenco = document.getElementById("elenco");
+for (const g of GRAFICI) {
+  const s = document.createElement("section");
+  s.innerHTML = `<h2>${g.titolo}</h2><p class="nota">Indirizzo: <code>${BASE}?embed=${g.id}</code></p>
+    <div class="codice"><textarea readonly></textarea><button type="button">Copia</button></div>
+    <div class="anteprima"><iframe src="index.html?embed=${g.id}" title="${g.titolo}" data-dc-embed="${g.id}" scrolling="no"
+      style="width:100%;height:${g.altezza}px;border:0;display:block"></iframe></div>`;
+  const t = s.querySelector("textarea"), b = s.querySelector("button");
+  t.value = codice(g);
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(t.value); } catch { t.select(); document.execCommand("copy"); }
+    b.textContent = "Copiato"; b.classList.add("fatto");
+    setTimeout(() => { b.textContent = "Copia"; b.classList.remove("fatto"); }, 1800);
+  });
+  elenco.append(s);
+}
+// per le anteprime in questa pagina (qualunque origine, anche in locale)
+window.addEventListener("message", (e) => {
+  if (!e.data || e.data.tipo !== "dc-altezza") return;
+  document.querySelectorAll("iframe[data-dc-embed]").forEach((f) => { if (f.contentWindow === e.source) f.style.height = e.data.altezza + "px"; });
+});
+</script>
+</body>
+</html>

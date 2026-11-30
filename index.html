@@ -4,170 +4,256 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
-<title>Data center in Italia</title>
+<title>Proposta grafici interattivi per il manifesto</title>
 <!--
   Anteprima interattiva per i pitch (2026-11-22). Mappa dei data center per fase, cerchi grandi quanto la potenza dichiarata,
   anello verde sui 9 costruiti su campi o incolti (risultati/verifica_candidati.csv, senza Insiel Palmanova: falso positivo).
   Aggiornata il 2026-11-23: correzioni di potenza, potenze cercate a mano, siti accesi senza dato tarati sul Polimi (609 MW IT).
   Dati in dati_calore.js (copia di viz/dati_calore.js, da R/12_calore_italia.R).
+  Aggiornata il 2026-11-30: stile per la proposta al manifesto (rosso e nero, serif), titolo nuovo, prima/dopo con slider.
+  2026-11-30: grafico sulla Lombardia (dati_lombardia.js, copia di viz/dati_lombardia.js da R/15_lombardia_mappa.R) e modalità ?embed=...
   Indirizzi utili: #milano apre ingrandita sul sud di Milano; #statico nasconde i comandi (per lo screenshot).
 -->
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700;8..60,800&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/topojson/3.0.2/topojson.min.js"></script>
 <script src="dati_calore.js"></script>
+<script src="dati_lombardia.js"></script>
 <style>
   :root {
-    --fondo: #ffffff; --testo: #111111; --testo-2: #5f5f5a; --linea: #deded8; --terra: #f1f1ed;
-    --acceso: #111111; --cantiere: #8f8e88; --progetto: #f08a24; --suolo: #1f7a3a;
+    --fondo: #ffffff; --testo: #1a1a1a; --testo-2: #5c5c5c; --linea: #d9d9d9; --terra: #f2f0eb;
+    --rosso: #c8102e;
+    --acceso: #1a1a1a; --cantiere: #c8102e; --progetto: #9b9b9b; --suolo: #2f7d3b;
+    --serif: "Source Serif 4", Georgia, serif; --cond: "Oswald", "Arial Narrow", sans-serif;
     color-scheme: light;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; background: var(--fondo); color: var(--testo); }
-  body { font: 16px/1.5 "Inter", system-ui, sans-serif; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased; }
-  .pagina { max-width: 860px; margin: 0 auto; padding: 28px 16px 32px; }
-  h1 { font-size: clamp(1.6rem, 4.5vw, 2.3rem); line-height: 1.1; letter-spacing: -.03em; margin: 0 0 10px; font-weight: 700; }
-  .sommario { color: var(--testo-2); margin: 0 0 18px; max-width: 62ch; }
-  .sommario b { color: var(--testo); }
+  body { font: 17px/1.55 var(--serif); font-variant-numeric: tabular-nums lining-nums; -webkit-font-smoothing: antialiased; }
+  .pagina { max-width: 860px; margin: 0 auto; padding: 0 16px 40px; }
+  .testata { border-top: 8px solid var(--rosso); border-bottom: 1px solid var(--testo); padding: 18px 0 16px; margin-bottom: 28px; }
+  .occhiello, .numero { font: 600 .8rem/1.2 var(--cond); text-transform: uppercase; letter-spacing: .08em; color: var(--rosso); margin: 0 0 8px; }
+  h1 { font: 800 clamp(1.9rem, 5.5vw, 3rem)/1.05 var(--serif); letter-spacing: -.02em; margin: 0 0 10px; }
+  .firma { font: 500 .78rem var(--cond); text-transform: uppercase; letter-spacing: .08em; color: var(--testo-2); margin: 0; }
+  h2 { font: 700 clamp(1.4rem, 3.8vw, 1.9rem)/1.12 var(--serif); letter-spacing: -.01em; margin: 0 0 8px; }
+  .grafico { border-top: 3px solid var(--testo); padding-top: 12px; margin: 0 0 56px; }
+  .sommario { color: var(--testo); margin: 0 0 18px; max-width: 64ch; }
+  .sommario b { font-weight: 700; }
   .tasti { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
-  .tasti button { font: 500 .88rem "Inter", sans-serif; background: #fff; color: var(--testo); border: 1px solid var(--testo); border-radius: 0;
-    padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  .tasti button { font: 500 .8rem var(--cond); text-transform: uppercase; letter-spacing: .06em; background: #fff; color: var(--testo);
+    border: 1px solid var(--testo); border-radius: 0; padding: 7px 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
   .tasti button i { width: 11px; height: 11px; border-radius: 50%; display: inline-block; }
-  .tasti button[aria-pressed="false"] { opacity: .45; }
+  .tasti button[aria-pressed="false"] { opacity: .4; text-decoration: line-through; }
   .mappa-box { position: relative; border: 1px solid var(--linea); }
   #mappa { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: grab; }
   #mappa:active { cursor: grabbing; }
   .zoom-tasti { position: absolute; top: 10px; right: 10px; display: flex; flex-direction: column; gap: 4px; }
-  .zoom-tasti button { font: 500 .82rem "Inter", sans-serif; min-width: 34px; height: 34px; background: #fff; color: var(--testo);
-    border: 1px solid var(--testo); border-radius: 0; cursor: pointer; padding: 0 9px; }
+  .zoom-tasti button { font: 500 .78rem var(--cond); text-transform: uppercase; letter-spacing: .05em; min-width: 34px; height: 34px; background: #fff;
+    color: var(--testo); border: 1px solid var(--testo); border-radius: 0; cursor: pointer; padding: 0 9px; }
+  .zoom-tasti button:hover:not(:disabled) { background: var(--testo); color: #fff; }
   .zoom-tasti button:disabled { opacity: .35; cursor: default; }
-  #mappa .terra { fill: var(--terra); stroke: #cbcac4; stroke-width: .6; }
+  #mappa .terra { fill: var(--terra); stroke: #c9c5bb; stroke-width: .6; }
   #mappa circle { cursor: pointer; }
   #mappa circle.acceso { fill: var(--acceso); fill-opacity: .82; stroke: #fff; }
-  #mappa circle.cantiere { fill: var(--cantiere); fill-opacity: .85; stroke: #fff; }
-  #mappa circle.progetto { fill: var(--progetto); fill-opacity: .5; stroke: #8a4300; }
+  #mappa circle.cantiere { fill: var(--cantiere); fill-opacity: .88; stroke: #fff; }
+  #mappa circle.progetto { fill: var(--progetto); fill-opacity: .4; stroke: #555; }
   #mappa circle.ignota { fill: #fff; stroke: var(--testo-2); }
   #mappa circle.anello { fill: none; stroke: var(--suolo); pointer-events: none; }
   #mappa circle.spento { opacity: 0; pointer-events: none; }
-  #mappa .citta text { font-family: "Inter", sans-serif; font-weight: 500; fill: var(--testo-2); text-anchor: middle; pointer-events: none;
+  #mappa .citta text { font-family: var(--cond); font-weight: 500; letter-spacing: .03em; fill: var(--testo-2); text-anchor: middle; pointer-events: none;
     stroke: #fff; stroke-linejoin: round; paint-order: stroke; }
-  .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .78rem; color: var(--testo-2); margin: 10px 0 0; }
+  .legenda { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .8rem; color: var(--testo-2); margin: 10px 0 0; }
   .legenda span { display: inline-flex; align-items: center; gap: 6px; }
   .legenda i { width: 12px; height: 12px; border-radius: 50%; display: inline-block; }
-  .conta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 16px 0 0; }
-  .conta div { border-top: 3px solid var(--testo); padding-top: 6px; font-size: .8rem; color: var(--testo-2); line-height: 1.35; }
-  .conta b { display: block; font-size: 1.5rem; line-height: 1.1; font-weight: 700; letter-spacing: -.02em; color: var(--testo); }
-  .aiuto, .fonti { font-size: .78rem; color: var(--testo-2); margin: 8px 0 0; }
-  .fonti { margin-top: 18px; border-top: 1px solid var(--linea); padding-top: 10px; }
+  .conta { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 0; }
+  .conta div { border-top: 1px solid var(--testo); padding-top: 6px; font-size: .82rem; color: var(--testo-2); line-height: 1.35; }
+  .conta b { display: block; font: 700 1.7rem/1.1 var(--serif); color: var(--rosso); margin-bottom: 2px; }
+  .aiuto, .fonti { font-size: .8rem; color: var(--testo-2); margin: 8px 0 0; }
+  .fonti { margin-top: 8px; border-top: 3px solid var(--testo); padding-top: 10px; }
   .fonti a { color: inherit; }
-  .tip { position: fixed; z-index: 50; pointer-events: none; background: #fff; border: 1px solid #000; padding: 8px 10px; font: .8rem/1.45 "Inter", sans-serif;
-    max-width: 280px; opacity: 0; transition: opacity .12s; }
-  .tip b { font-size: .92rem; }
+  .tip { position: fixed; z-index: 50; pointer-events: none; background: #fff; border: 1px solid #000; border-top: 4px solid var(--rosso); padding: 8px 10px;
+    font: .85rem/1.45 var(--serif); max-width: 280px; opacity: 0; transition: opacity .12s; }
+  .tip b { font-size: .95rem; }
   .tip .grigio { color: var(--testo-2); }
   .tip .verde { color: var(--suolo); font-weight: 600; }
-  h2 { font-size: clamp(1.3rem, 3.5vw, 1.7rem); line-height: 1.15; letter-spacing: -.02em; margin: 48px 0 8px; font-weight: 700; }
   .cursore { margin: 8px 0 4px; max-width: 520px; }
-  .cursore label { display: flex; justify-content: space-between; gap: 12px; font-size: .9rem; font-weight: 500; }
-  .cursore output { font-weight: 700; font-size: 1.05rem; }
-  .cursore input { width: 100%; accent-color: var(--progetto); margin: 10px 0 2px; }
-  .cursore .estremi { display: flex; justify-content: space-between; font-size: .75rem; color: var(--testo-2); }
+  .cursore label { display: flex; justify-content: space-between; gap: 12px; font: 500 .85rem var(--cond); text-transform: uppercase; letter-spacing: .05em; }
+  .cursore output { font: 700 1.1rem var(--serif); color: var(--rosso); text-transform: none; }
+  .cursore input { width: 100%; accent-color: var(--rosso); margin: 10px 0 2px; }
+  .cursore .estremi { display: flex; justify-content: space-between; font-size: .78rem; color: var(--testo-2); }
   #curva { display: block; width: 100%; height: auto; margin-top: 18px; }
-  #curva text { font-family: "Inter", sans-serif; font-size: 12px; fill: var(--testo-2); }
+  #curva text { font-family: var(--serif); font-size: 13px; fill: var(--testo-2); }
   #curva .asse line, #curva .asse path { stroke: var(--linea); }
-  .nota { font-size: .78rem; color: var(--testo-2); margin: 6px 0 0; }
+  .nota { font-size: .8rem; color: var(--testo-2); margin: 8px 0 0; }
   body.statico .tasti, body.statico .zoom-tasti, body.statico .aiuto { display: none; }
-  body.solo-scenari main > h1, body.solo-scenari main > .sommario, body.solo-scenari main > .tasti, body.solo-scenari .mappa-box,
-  body.solo-scenari .aiuto, body.solo-scenari .legenda, body.solo-scenari main > .conta { display: none; }
-  body.solo-scenari h2 { margin-top: 0; }
+  body.solo-scenari .testata, body.solo-scenari #grafico-mappa { display: none; }
   body.statico:not(.solo-scenari) #scenari { display: none; }
-  .sito { margin: 28px 0 0; }
-  .sito h3 { font-size: 1.05rem; margin: 0 0 2px; font-weight: 700; letter-spacing: -.01em; }
-  .sito .dove { font-size: .85rem; color: var(--testo-2); margin: 0 0 10px; }
-  .coppia { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .coppia figure { margin: 0; }
-  .coppia img { display: block; width: 100%; height: auto; aspect-ratio: 1; object-fit: cover; background: var(--terra); }
-  .coppia figcaption { font-size: .78rem; color: var(--testo-2); margin-top: 4px; }
-  .coppia figcaption b { color: var(--testo); font-weight: 600; }
   body.statico #suolo, body.solo-scenari #suolo { display: none; }
-  @media (max-width: 520px) { .conta b { font-size: 1.2rem; } }
+  /* prima e dopo con slider */
+  .siti { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .sito { display: grid; grid-template-rows: subgrid; grid-row: span 3; row-gap: 0; margin-bottom: 28px; align-content: start; }
+  .sito h3 { font: 700 1.08rem/1.2 var(--serif); margin: 0 0 2px; }
+  .sito .dove { font-size: .86rem; color: var(--testo-2); margin: 0 0 10px; align-self: start; }
+  .confronto { --pos: 50%; position: relative; aspect-ratio: 1; overflow: hidden; background: var(--terra); user-select: none; }
+  .confronto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .confronto .prima { clip-path: inset(0 calc(100% - var(--pos)) 0 0); }
+  .confronto .riga { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 2px; margin-left: -1px; background: #fff; pointer-events: none;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.25); }
+  .confronto .maniglia { position: absolute; top: 50%; left: var(--pos); width: 36px; height: 36px; margin: -18px 0 0 -18px; border-radius: 50%;
+    background: var(--rosso); border: 2px solid #fff; pointer-events: none; display: grid; place-items: center; color: #fff; font: 600 13px/1 var(--cond); }
+  .confronto .data { position: absolute; top: 8px; padding: 3px 7px; background: rgba(26,26,26,.85); color: #fff; pointer-events: none;
+    font: 500 .72rem/1.2 var(--cond); text-transform: uppercase; letter-spacing: .06em; }
+  .confronto .data.sx { left: 8px; } .confronto .data.dx { right: 8px; }
+  .confronto input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; touch-action: pan-y; }
+  .confronto:has(input:focus-visible) { outline: 3px solid var(--rosso); outline-offset: 2px; }
+  /* embed: un grafico alla volta, senza testata, con la sua fonte */
+  .fonte-grafico { display: none; }
+  body.embed .fonte-grafico { display: block; font-size: .78rem; color: var(--testo-2); margin: 10px 0 0; border-top: 1px solid var(--linea); padding-top: 6px; }
+  body.embed .fonte-grafico a { color: inherit; }
+  body.embed .testata, body.embed .numero, body.embed main > .fonti { display: none; }
+  body.embed .pagina { padding: 0 2px 2px; max-width: none; }
+  body.embed .grafico { border-top: 0; padding-top: 0; margin: 0; }
+  /* Lombardia */
+  .barre { display: grid; gap: 14px; margin: 4px 0 26px; max-width: 640px; }
+  .barra .etichetta { display: flex; justify-content: space-between; gap: 12px; font: 500 .82rem var(--cond); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .barra .etichetta span:last-child { font: .85rem var(--serif); text-transform: none; letter-spacing: 0; color: var(--testo-2); }
+  .barra .binario { position: relative; height: 30px; background: var(--terra); }
+  .barra .pieno { position: absolute; inset: 0 auto 0 0; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px;
+    color: #fff; font: 700 1.05rem var(--serif); }
+  #mappa-lomb { display: block; width: 100%; height: auto; touch-action: pan-y; cursor: grab; }
+  #mappa-lomb .prov { fill: var(--terra); stroke: #fff; stroke-width: 1.2; }
+  #mappa-lomb .prov:hover { fill: #e6e2d8; }
+  #mappa-lomb .sigla { font: 600 13px var(--cond); letter-spacing: .08em; fill: #a9a497; text-anchor: middle; pointer-events: none; }
+  #mappa-lomb circle { cursor: pointer; stroke: #fff; }
+  #mappa-lomb circle.acceso { fill: var(--acceso); fill-opacity: .85; }
+  #mappa-lomb circle.cantiere { fill: var(--cantiere); fill-opacity: .88; }
+  #mappa-lomb circle.progetto { fill: var(--progetto); fill-opacity: .4; stroke: #555; }
+  #mappa-lomb circle.ignota { fill: #fff; stroke: var(--testo-2); }
+  #mappa-lomb circle.spento { opacity: 0; pointer-events: none; }
+  #mappa-lomb .nome { font: 600 12px var(--serif); fill: var(--testo); pointer-events: none; stroke: #fff; stroke-width: 3; stroke-linejoin: round; paint-order: stroke; }
+  body.statico #lombardia, body.solo-scenari #lombardia { display: none; }
+  /* prima e dopo con menu a tendina */
+  .scheda { max-width: 640px; }
+  .scelta { display: flex; gap: 6px; margin: 0 0 12px; }
+  .scelta select { flex: 1; min-width: 0; font: 600 1rem var(--serif); color: var(--testo); padding: 8px 38px 8px 12px; border: 1px solid var(--testo);
+    border-radius: 0; background: #fff; appearance: none; -webkit-appearance: none; cursor: pointer;
+    background-image: linear-gradient(45deg, transparent 50%, var(--rosso) 50%), linear-gradient(135deg, var(--rosso) 50%, transparent 50%);
+    background-position: right 18px center, right 12px center; background-size: 6px 6px; background-repeat: no-repeat; }
+  .scelta button { font: 600 1.2rem/1 var(--cond); width: 42px; background: #fff; color: var(--testo); border: 1px solid var(--testo); border-radius: 0; cursor: pointer; }
+  .scelta button:hover, .scelta select:hover { border-color: var(--rosso); }
+  .scheda .dove { font-size: .95rem; color: var(--testo); margin: 12px 0 10px; }
+  .dettagli { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; margin: 0; }
+  .dettagli div { border-top: 1px solid var(--testo); padding-top: 6px; }
+  .dettagli dt { font: 500 .75rem var(--cond); text-transform: uppercase; letter-spacing: .06em; color: var(--rosso); margin-bottom: 2px; }
+  .dettagli dd { margin: 0; font-size: .88rem; line-height: 1.4; }
+  .nascosto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  @media (max-width: 520px) { .dettagli { grid-template-columns: 1fr; } }
+  @media (max-width: 620px) { .siti { grid-template-columns: 1fr; } .conta b { font-size: 1.3rem; } }
 </style>
 </head>
 <body>
 <main class="pagina">
-  <h1>I data center in Italia, accesi e in arrivo</h1>
-  <p class="sommario">Ogni cerchio è un data center (o un campus), grande quanto la potenza dichiarata. I progetti annunciati valgono circa <b id="t-volte-mw"></b> volte la potenza accesa oggi, e la crescita si concentra tra il sud di Milano e il Pavese. <b style="color:var(--suolo)">Con l'anello verde</b> i 9 impianti costruiti su campi o terreni incolti, tutti in aree che i piani urbanistici avevano già destinato all'edificazione.</p>
+  <header class="testata">
+    <p class="occhiello">Data center in Italia · anteprima</p>
+    <h1>Proposta grafici interattivi per il manifesto</h1>
+    <p class="firma">A cura di David Ruffini</p>
+  </header>
 
-  <div class="tasti" role="group" aria-label="Cosa mostrare">
-    <button data-fase="acceso" aria-pressed="true"><i style="background:var(--acceso)"></i>Accesi</button>
-    <button data-fase="cantiere" aria-pressed="true"><i style="background:var(--cantiere)"></i>In costruzione</button>
-    <button data-fase="progetto" aria-pressed="true"><i style="background:var(--progetto);opacity:.7"></i>In progetto</button>
-    <button id="t-suolo" aria-pressed="true"><i style="border:2px solid var(--suolo)"></i>Su campi o incolti</button>
-  </div>
+  <section class="grafico" id="grafico-mappa" data-embed="mappa">
+    <p class="numero">Grafico 1</p>
+    <h2>I data center in Italia, accesi e in arrivo</h2>
+    <p class="sommario">Ogni cerchio è un data center (o un campus), grande quanto la potenza dichiarata. I progetti annunciati valgono circa <b id="t-volte-mw"></b> volte la potenza accesa oggi, e la crescita si concentra tra il sud di Milano e il Pavese. <b style="color:var(--suolo)">Con l'anello verde</b> i 9 impianti costruiti su campi o terreni incolti, tutti in aree che i piani urbanistici avevano già destinato all'edificazione.</p>
 
-  <div class="mappa-box">
-    <svg id="mappa" viewBox="0 0 800 820" role="img" aria-label="Mappa dei data center italiani, cerchi grandi quanto la potenza dichiarata"></svg>
-    <div class="zoom-tasti" role="group" aria-label="Ingrandimento">
-      <button id="zoom-piu" aria-label="Ingrandisci">+</button>
-      <button id="zoom-meno" aria-label="Rimpicciolisci">−</button>
-      <button id="zoom-milano">Milano</button>
-      <button id="zoom-tutto" disabled>Italia</button>
+    <div class="tasti" role="group" aria-label="Cosa mostrare">
+      <button data-fase="acceso" aria-pressed="true"><i style="background:var(--acceso)"></i>Accesi</button>
+      <button data-fase="cantiere" aria-pressed="true"><i style="background:var(--cantiere)"></i>In costruzione</button>
+      <button data-fase="progetto" aria-pressed="true"><i style="background:var(--progetto);opacity:.7"></i>In progetto</button>
+      <button id="t-suolo" aria-pressed="true"><i style="border:2px solid var(--suolo)"></i>Su campi o incolti</button>
     </div>
-  </div>
-  <p class="aiuto">Passa sopra un cerchio (o toccalo) per i dettagli. Per ingrandire: + e −, due dita sul telefono o Ctrl e rotellina, poi trascina.</p>
-  <div class="legenda">
-    <span><i style="background:var(--acceso)"></i>acceso</span>
-    <span><i style="background:var(--cantiere)"></i>in costruzione</span>
-    <span><i style="background:var(--progetto);opacity:.7;border:1px solid #8a4300"></i>in progetto</span>
-    <span><i style="border:1px solid var(--testo-2)"></i>potenza non dichiarata</span>
-    <span><i style="border:2px solid var(--suolo)"></i>costruito su campi o terreni incolti</span>
-  </div>
-  <div class="conta" aria-live="polite">
-    <div><b id="c-edifici"></b>edifici sulla mappa</div>
-    <div><b id="c-mw"></b>MW noti (dichiarati o cercati)</div>
-    <div><b id="c-twh"></b>TWh l'anno stimati oggi e con cantieri e parte dei progetti</div>
-  </div>
-  <section id="suolo">
-    <h2>Prima i campi, poi i data center</h2>
-    <p class="sommario">Quattro dei 9 impianti costruiti su campi o terreni incolti, tutti tra il sud di Milano e il Pavese. Stessa inquadratura, prima e dopo il cantiere.</p>
 
-    <div class="sito">
-      <h3>STACK MIL1A e MIL2, Siziano (PV)</h3>
-      <p class="dove">Campo fino al 2014, primo edificio nel 2016, altri nel 2021-2022. I data center sono l'edificio grande in alto e quelli in basso a sinistra, tutti su terreno che nel 2014 era campo.</p>
-      <div class="coppia">
-        <figure><img src="img/siziano_2014-10-24.jpg" alt="Siziano nel 2014: campi a nord della strada, capannoni a sud" loading="lazy"><figcaption><b>Prima</b> · ottobre 2014</figcaption></figure>
-        <figure><img src="img/siziano_2025-07-10.jpg" alt="Siziano nel 2025: due grandi data center al posto del campo" loading="lazy"><figcaption><b>Dopo</b> · luglio 2025</figcaption></figure>
+    <div class="mappa-box">
+      <svg id="mappa" viewBox="0 0 800 820" role="img" aria-label="Mappa dei data center italiani, cerchi grandi quanto la potenza dichiarata"></svg>
+      <div class="zoom-tasti" role="group" aria-label="Ingrandimento">
+        <button id="zoom-piu" aria-label="Ingrandisci">+</button>
+        <button id="zoom-meno" aria-label="Rimpicciolisci">−</button>
+        <button id="zoom-milano">Milano</button>
+        <button id="zoom-tutto" disabled>Italia</button>
       </div>
     </div>
-
-    <div class="sito">
-      <h3>Microsoft, Settala (MI)</h3>
-      <p class="dove">Campo fino al 2020, cantiere nel 2022.</p>
-      <div class="coppia">
-        <figure><img src="img/settala_2020-01-29.jpg" alt="Settala nel 2020: terreno libero tra la strada e la zona industriale" loading="lazy"><figcaption><b>Prima</b> · gennaio 2020</figcaption></figure>
-        <figure><img src="img/settala_2025-08-31.jpg" alt="Settala nel 2025: il data center al posto del terreno libero" loading="lazy"><figcaption><b>Dopo</b> · agosto 2025</figcaption></figure>
-      </div>
+    <p class="aiuto">Passa sopra un cerchio (o toccalo) per i dettagli. Per ingrandire: + e −, due dita sul telefono o Ctrl e rotellina, poi trascina.</p>
+    <div class="legenda">
+      <span><i style="background:var(--acceso)"></i>acceso</span>
+      <span><i style="background:var(--cantiere)"></i>in costruzione</span>
+      <span><i style="background:var(--progetto);opacity:.7;border:1px solid #555"></i>in progetto</span>
+      <span><i style="border:1px solid var(--testo-2)"></i>potenza non dichiarata</span>
+      <span><i style="border:2px solid var(--suolo)"></i>costruito su campi o terreni incolti</span>
     </div>
-
-    <div class="sito">
-      <h3>Compass MXP-I, Noviglio (MI)</h3>
-      <p class="dove">Campo fino al 2022, cantiere dal 2024.</p>
-      <div class="coppia">
-        <figure><img src="img/compass_2022-10-30.jpg" alt="Noviglio nel 2022: un campo tra le case e la zona industriale" loading="lazy"><figcaption><b>Prima</b> · ottobre 2022</figcaption></figure>
-        <figure><img src="img/compass_2025-07-03.jpg" alt="Noviglio nel 2025: il cantiere del data center occupa il campo" loading="lazy"><figcaption><b>Dopo</b> · luglio 2025</figcaption></figure>
-      </div>
+    <div class="conta" aria-live="polite">
+      <div><b id="c-edifici"></b>edifici sulla mappa</div>
+      <div><b id="c-mw"></b>MW noti (dichiarati o cercati)</div>
+      <div><b id="c-twh"></b>TWh l'anno stimati oggi e con cantieri e parte dei progetti</div>
     </div>
-
-    <div class="sito">
-      <h3>STACK MIL04, Vellezzo Bellini (PV)</h3>
-      <p class="dove">Pioppeto e campo fino al 2022, cantiere dal 2023, accanto a capannoni agricoli già esistenti.</p>
-      <div class="coppia">
-        <figure><img src="img/casarile_2022-06-09.jpg" alt="Vellezzo Bellini nel 2022: campi e capannoni agricoli" loading="lazy"><figcaption><b>Prima</b> · giugno 2022</figcaption></figure>
-        <figure><img src="img/casarile_2025-07-03.jpg" alt="Vellezzo Bellini nel 2025: il cantiere del data center sui campi" loading="lazy"><figcaption><b>Dopo</b> · luglio 2025</figcaption></figure>
-      </div>
-    </div>
-    <p class="nota">Immagini: Esri World Imagery Wayback (Maxar e altri). Datazione incrociata con la Carta nazionale del consumo di suolo di ISPRA.</p>
+    <p class="fonte-grafico">Fonte: <a href="https://www.datacentermap.com/italy/" target="_blank" rel="noopener">Datacentermap</a> (uso autorizzato) per posizione, fase e potenza; ISPRA, Carta nazionale del consumo di suolo 2006-2024, e ortofoto storiche per il suolo. Elaborazione di David Ruffini, <a href="https://www.davidruffini.com" target="_blank" rel="noopener">davidruffini.com</a>.</p>
   </section>
-  <section id="scenari">
+
+  <section class="grafico" id="lombardia" data-embed="lombardia">
+    <p class="numero">Grafico 2</p>
+    <h2>Quasi tutti i cantieri sono in Lombardia</h2>
+    <p class="sommario">Quota della potenza dei data center italiani che si trova in Lombardia, per fase. Dei megawatt in costruzione in Italia, <b>più di nove su dieci</b> sono in Lombardia; dei progetti annunciati, almeno la metà.</p>
+    <div class="barre" id="barre"></div>
+    <div class="tasti" role="group" aria-label="Cosa mostrare sulla mappa della Lombardia">
+      <button data-fase-l="acceso" aria-pressed="true"><i style="background:var(--acceso)"></i>Accesi</button>
+      <button data-fase-l="cantiere" aria-pressed="true"><i style="background:var(--cantiere)"></i>In costruzione</button>
+      <button data-fase-l="progetto" aria-pressed="true"><i style="background:var(--progetto);opacity:.7"></i>In progetto</button>
+    </div>
+    <div class="mappa-box">
+      <svg id="mappa-lomb" viewBox="0 0 800 700" role="img" aria-label="Mappa della Lombardia: un cerchio per comune, grande quanto i megawatt di data center accesi, in costruzione e in progetto"></svg>
+      <div class="zoom-tasti" role="group" aria-label="Ingrandimento della mappa della Lombardia">
+        <button id="lz-piu" aria-label="Ingrandisci">+</button>
+        <button id="lz-meno" aria-label="Rimpicciolisci">−</button>
+        <button id="lz-sud">Sud Milano</button>
+        <button id="lz-tutto" disabled>Lombardia</button>
+      </div>
+    </div>
+    <p class="aiuto">Un cerchio per comune e per fase, grande quanto i megawatt. Passa sopra un cerchio o una provincia (o toccali) per i dettagli.</p>
+    <div class="conta" aria-live="polite">
+      <div><b id="l-comuni"></b>comuni lombardi con almeno un data center</div>
+      <div><b id="l-mw"></b>MW noti nelle fasi mostrate</div>
+      <div><b id="l-milano"></b>dei MW mostrati nelle province di Milano e Pavia</div>
+    </div>
+    <p class="nota">Contano solo i megawatt noti (dichiarati dagli operatori o cercati a mano), non le potenze stimate. Quattro progetti senza coordinate, con nomi milanesi, restano fuori dalla mappa e dalle quote dei progetti: con loro la quota lombarda dei progetti salirebbe a circa il 63%.</p>
+    <p class="fonte-grafico">Fonte: <a href="https://www.datacentermap.com/italy/" target="_blank" rel="noopener">Datacentermap</a> (uso autorizzato); confini ISTAT 2025 (CC BY 4.0). Elaborazione di David Ruffini, <a href="https://www.davidruffini.com" target="_blank" rel="noopener">davidruffini.com</a>.</p>
+  </section>
+
+  <section class="grafico" id="suolo" data-embed="prima-dopo">
+    <p class="numero">Grafico 3</p>
+    <h2>Prima i campi, poi i data center</h2>
+    <p class="sommario">I 9 data center costruiti su campi o terreni incolti. Scegli un impianto e trascina la linea per confrontare la stessa inquadratura prima e dopo il cantiere.</p>
+    <div class="scheda">
+      <div class="scelta">
+        <button type="button" id="foto-prec" aria-label="Impianto precedente">‹</button>
+        <label class="nascosto" for="foto-sito">Data center</label>
+        <select id="foto-sito"></select>
+        <button type="button" id="foto-succ" aria-label="Impianto successivo">›</button>
+      </div>
+      <div class="confronto" id="foto-confronto">
+        <img class="dopo" alt="">
+        <img class="prima" alt="">
+        <span class="data sx" id="foto-d1"></span><span class="data dx" id="foto-d2"></span>
+        <span class="riga"></span><span class="maniglia" aria-hidden="true">‹ ›</span>
+        <input type="range" min="0" max="100" value="50" id="foto-cursore">
+      </div>
+      <p class="dove" id="foto-testo"></p>
+      <dl class="dettagli">
+        <div><dt>Cantiere</dt><dd id="foto-cantiere"></dd></div>
+        <div><dt>Nei piani urbanistici</dt><dd id="foto-piano"></dd></div>
+      </dl>
+    </div>
+    <p class="nota" id="foto-fonte"></p>
+    <p class="fonte-grafico">Datazione incrociata con la Carta nazionale del consumo di suolo di ISPRA; destinazioni urbanistiche dai piani dei Comuni (mosaici di Regione Lombardia e Città metropolitana di Torino, atti di Roma Capitale e Regione Lazio). Elaborazione di David Ruffini, <a href="https://www.davidruffini.com" target="_blank" rel="noopener">davidruffini.com</a>.</p>
+  </section>
+<section class="grafico" id="scenari" data-embed="scenari">
+    <p class="numero">Grafico 4</p>
     <h2>Quanto consumeranno, a seconda di quanti progetti si fanno</h2>
     <p class="sommario">Nessuno sa quanti dei progetti annunciati diventeranno data center veri. Scegli una quota con il cursore: il grafico mostra il consumo di elettricità stimato di tutti i data center italiani, con la forchetta di incertezza.</p>
     <div class="cursore">
@@ -182,13 +268,82 @@
     </div>
     <svg id="curva" viewBox="0 0 860 380" role="img" aria-label="Consumo stimato dei data center in funzione della quota di progetti realizzati"></svg>
     <p class="nota">La linea è la stima centrale, la fascia contiene 9 simulazioni su 10. La linea tratteggiata è il consumo di oggi. I cantieri già aperti si contano sempre (realizzati all'80-100%).</p>
+    <p class="fonte-grafico">Fonte: <a href="https://www.datacentermap.com/italy/" target="_blank" rel="noopener">Datacentermap</a>; potenza dei siti senza dato tarata sui 609 MW IT dell'Osservatorio Data Center del Politecnico di Milano. Consumo = potenza × carico (40-80%) × ore × PUE (1,2-1,5), come Banca d'Italia, QEF 1014/2026. Elaborazione di David Ruffini, <a href="https://www.davidruffini.com" target="_blank" rel="noopener">davidruffini.com</a>.</p>
   </section>
 
-  <p class="fonti">Dati: <a href="https://www.datacentermap.com/italy/">Datacentermap</a> (uso autorizzato) per posizione, fase e potenza; ISPRA, Carta nazionale del consumo di suolo 2006-2024 (CC BY 4.0), e ortofoto storiche (Esri World Imagery Wayback) per il suolo. Consumi: stima dalla potenza IT (consumo = potenza × carico × ore × PUE, come Banca d'Italia, QEF 1014/2026) con carico tra 40 e 80%, impianti tra +20 e +50%, cantieri realizzati all'80-100%, progetti al 20-60% (mediana di simulazioni). La potenza dei siti accesi che non la dichiarano è tarata sui 609 MW IT installati a fine 2025 secondo l'Osservatorio Data Center del Politecnico di Milano. Elaborazione di David Ruffini, <a href="https://www.davidruffini.com">davidruffini.com</a>. Anteprima non pubblicata.</p>
+  <p class="fonti">Dati: <a href="https://www.datacentermap.com/italy/">Datacentermap</a> (uso autorizzato) per posizione, fase e potenza; ISPRA, Carta nazionale del consumo di suolo 2006-2024 (CC BY 4.0), e ortofoto storiche (Esri World Imagery Wayback) per il suolo. Consumi: stima dalla potenza IT (consumo = potenza × carico × ore × PUE, come Banca d'Italia, QEF 1014/2026) con carico tra 40 e 80%, impianti tra +20 e +50%, cantieri realizzati all'80-100%, progetti al 20-60% (mediana di simulazioni). La potenza dei siti accesi che non la dichiarano è tarata sui 609 MW IT installati a fine 2025 secondo l'Osservatorio Data Center del Politecnico di Milano. Elaborazione di David Ruffini, <a href="https://www.davidruffini.com">davidruffini.com</a>. Proposta non pubblicata.</p>
 </main>
 <div class="tip" id="tip"></div>
 
 <script>
+// embed: ?embed=mappa, ?embed=prima-dopo o ?embed=scenari mostra un solo grafico e comunica l'altezza alla pagina che lo ospita
+const EMBED = new URLSearchParams(location.search).get("embed");
+if (EMBED) {
+  document.body.classList.add("embed");
+  document.querySelectorAll(".grafico").forEach((g) => (g.hidden = g.dataset.embed !== EMBED));
+  const pagina = document.querySelector("main");
+  const manda = () => parent.postMessage({ tipo: "dc-altezza", grafico: EMBED, altezza: Math.ceil(pagina.getBoundingClientRect().height) }, "*");
+  new ResizeObserver(manda).observe(pagina);
+  addEventListener("load", manda);
+}
+
+// prima e dopo: un impianto alla volta, scelto dal menu (immagini da R/16_prima_dopo_img.R; piani da risultati/pgt_verifica.csv)
+const FOTO = [
+  { k: "ferrera", n: "Eni Green Data Center", a: "Ferrera Erbognone (PV)", d1: "2006", d2: "2025-08-13", fonte1: "Geoportale Nazionale",
+    t: "Campi fino al 2006, accanto alla raffineria. Il data center è l'edificio a croce al centro.", c: "2011-2012, acceso nel 2013",
+    pi: "Area produttiva (raffineria) già nel vecchio piano regolatore, anche se di fatto era campo" },
+  { k: "siziano", n: "STACK MIL1A e MIL2", a: "Siziano (PV)", d1: "2014-10-24", d2: "2025-07-10",
+    t: "Campo fino al 2014. I data center sono l'edificio grande in alto e quelli in basso a sinistra.", c: "2016 il primo edificio, 2021-2022 gli altri",
+    pi: "Già edificabile nel vecchio piano regolatore: zona produttiva di espansione con piano di lottizzazione" },
+  { k: "settala", n: "Microsoft", a: "Settala (MI)", d1: "2020-01-29", d2: "2025-08-31",
+    t: "Campo fino al 2020.", c: "2021-2022",
+    pi: "Già edificabile: zona commerciale di espansione nel vecchio piano, poi ambito di trasformazione a funzioni miste (PGT 2014)" },
+  { k: "cebrosa", n: "Noovle (TIM), Cebrosa", a: "Settimo Torinese (TO)", d1: "2020-11-19", d2: "2025-10-06",
+    t: "Campo fino al 2020, in un'area logistica.", c: "2022",
+    pi: "Già edificabile dal 2009: area produttiva e terziaria di nuovo impianto nel piano regolatore" },
+  { k: "roma", n: "Aruba IT4", a: "Roma", d1: "2021-06-30", d2: "2025-12-08",
+    t: "Terreno incolto fino al 2021.", c: "2022",
+    pi: "Già edificabile: Polo tecnologico industriale romano (accordo di programma del 1998), zona F del piano regolatore" },
+  { k: "casarile", n: "STACK MIL04", a: "Vellezzo Bellini (PV)", d1: "2022-06-09", d2: "2025-07-03",
+    t: "Pioppeto e campo fino al 2022, accanto a capannoni agricoli già esistenti.", c: "dal 2023",
+    pi: "Già edificabile: zona produttiva con piano di recupero nel vecchio piano regolatore" },
+  { k: "compass", n: "Compass MXP-I", a: "Noviglio (MI)", d1: "2022-10-30", d2: "2025-07-03",
+    t: "Campo fino al 2022.", c: "dal 2024",
+    pi: "Già edificabile: zona commerciale di espansione, diventata ambito di trasformazione produttivo (PGT 2021)" },
+  { k: "melegnano", n: "Vantage MXP1", a: "Melegnano (MI)", d1: "2022-10-30", d2: "2025-07-10",
+    t: "Terreno incolto fino al 2022, accanto a un edificio già esistente.", c: "dal 2024",
+    pi: "Agricolo nel vecchio piano regolatore; poi ambito di trasformazione AT24, con piano attuativo approvato nel 2022" },
+  { k: "zibido", n: "Amazon Web Services", a: "Zibido San Giacomo (MI)", d1: "2017-09-21", d2: "2025-08-30",
+    t: "Terreno incolto fino al 2017, accanto a una zona industriale.", c: "2024-2025",
+    pi: "Già edificabile: zona produttiva di espansione nel vecchio piano, poi ambito di trasformazione AT12 (PGT 2022)" },
+];
+(function () {
+  const MESI = ["gennaio", "febbraio", "marzo", "aprile", "maggio", "giugno", "luglio", "agosto", "settembre", "ottobre", "novembre", "dicembre"];
+  const quando = (d) => (d.length === 4 ? d : MESI[+d.slice(5, 7) - 1] + " " + d.slice(0, 4));
+  const $ = (id) => document.getElementById(id);
+  const sel = $("foto-sito"), box = $("foto-confronto"), cur = $("foto-cursore");
+  const [dopo, prima] = box.querySelectorAll("img");
+  sel.innerHTML = FOTO.map((f, i) => `<option value="${i}">${f.n}, ${f.a}</option>`).join("");
+  function mostraFoto(i) {
+    const f = FOTO[i];
+    sel.value = i;
+    prima.src = `img/${f.k}_${f.d1}.jpg`; dopo.src = `img/${f.k}_${f.d2}.jpg`;
+    prima.alt = `${f.n}, ${f.a}, ${quando(f.d1)}: prima del cantiere`; dopo.alt = `${f.n}, ${f.a}, ${quando(f.d2)}: dopo il cantiere`;
+    $("foto-d1").textContent = "Prima · " + quando(f.d1); $("foto-d2").textContent = "Dopo · " + quando(f.d2);
+    $("foto-testo").textContent = f.t; $("foto-cantiere").textContent = f.c; $("foto-piano").textContent = f.pi;
+    cur.setAttribute("aria-label", `${f.n}: sposta per confrontare ${quando(f.d1)} e ${quando(f.d2)}`);
+    $("foto-fonte").textContent = "Immagini: " + (f.fonte1 ? `${f.fonte1} (prima) ed ` : "") + "Esri World Imagery Wayback (Maxar e altri).";
+    cur.value = 50; box.style.setProperty("--pos", "50%");
+    // carica in anticipo le immagini dell'impianto successivo
+    const g = FOTO[(i + 1) % FOTO.length]; [g.d1, g.d2].forEach((d) => (new Image().src = `img/${g.k}_${d}.jpg`));
+  }
+  sel.addEventListener("change", () => mostraFoto(+sel.value));
+  $("foto-prec").onclick = () => mostraFoto((+sel.value + FOTO.length - 1) % FOTO.length);
+  $("foto-succ").onclick = () => mostraFoto((+sel.value + 1) % FOTO.length);
+  cur.addEventListener("input", () => box.style.setProperty("--pos", cur.value + "%"));
+  mostraFoto(1);   // si apre su Siziano
+})();
+
 const fmt = (x, d = 1) => x.toLocaleString("it-IT", { minimumFractionDigits: d, maximumFractionDigits: d });
 const fmt0 = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 const SITI = DATI.siti.map((s, i) => ({ ...s, i }));
@@ -327,6 +482,95 @@ const nascondi = () => (tip.style.opacity = 0);
   document.body.dataset.pronta = "1";
 })();
 
+// ---------- Lombardia: barre per fase e mappa per comune (dati da R/15_lombardia_mappa.R) ----------
+(function () {
+  const COL = { acceso: "var(--acceso)", cantiere: "var(--cantiere)", progetto: "#8a8a8a" };
+  const NOMI = { acceso: "Accesi", cantiere: "In costruzione", progetto: "In progetto (almeno)" };
+  const f0 = (x) => String(Math.round(x)).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  document.getElementById("barre").innerHTML = LOMB.quote.map((q) => `<div class="barra">
+      <div class="etichetta"><span>${NOMI[q.fase]}</span><span>${f0(q.mw_noti_lombardia)} MW su ${f0(q.mw_noti_totale)} in Italia</span></div>
+      <div class="binario" role="img" aria-label="${NOMI[q.fase]}: ${q.quota_mw_lombardia}% in Lombardia">
+        <div class="pieno" style="width:${q.quota_mw_lombardia}%;background:${COL[q.fase]}">${q.quota_mw_lombardia}%</div></div></div>`).join("");
+
+  const W = 800, H = 700, svg = d3.select("#mappa-lomb"), g = svg.append("g");
+  const proj = d3.geoMercator().fitExtent([[16, 16], [W - 16, H - 16]], LOMB.province);
+  const path = d3.geoPath(proj);
+  const tip = document.getElementById("tip");
+  const fmt1 = (x) => x.toLocaleString("it-IT", { maximumFractionDigits: x < 10 ? 1 : 0 });
+  const metti = (ev, html) => { tip.innerHTML = html; tip.style.left = Math.min(ev.clientX + 14, innerWidth - 290) + "px"; tip.style.top = (ev.clientY + 14) + "px"; tip.style.opacity = 1; };
+  const via = () => (tip.style.opacity = 0);
+  const righe = (d) => ["acceso", "cantiere", "progetto"].filter((f) => d[f] > 0).map((f) => `${FASI[f]}: ${fmt1(d[f])} MW`).join("<br>") || "potenza non dichiarata";
+  const FASI = { acceso: "accesi", cantiere: "in costruzione", progetto: "in progetto" };
+
+  g.append("g").selectAll("path").data(LOMB.province.features).join("path").attr("class", "prov").attr("d", path)
+    .on("mousemove", (ev, p) => metti(ev, `<b>Provincia di ${p.properties.nome}</b><br>${righe(p.properties)}`)).on("mouseleave", via);
+  const sigle = g.append("g").selectAll("text").data(LOMB.province.features).join("text").attr("class", "sigla")
+    .attr("x", (p) => proj([p.properties.lon, p.properties.lat])[0]).attr("y", (p) => proj([p.properties.lon, p.properties.lat])[1]).text((p) => p.properties.sigla);
+
+  // un cerchio per comune e per fase; i più grandi sotto
+  const punti = [];
+  for (const c of LOMB.comuni) {
+    const [x, y] = proj([c.lon, c.lat]);
+    for (const f of ["acceso", "cantiere", "progetto"]) if (c["n_" + f] > 0) punti.push({ c, f, mw: c[f], x, y });
+  }
+  punti.sort((a, b) => b.mw - a.mw);
+  const raggio = d3.scaleSqrt().domain([0, 300]).range([0, 34]);
+  const rS = (p) => (p.mw > 0 ? Math.max(raggio(p.mw), 3) : 3);
+  let k = 1, fasi = new Set(["acceso", "cantiere", "progetto"]);
+  const info = (c) => {
+    const n = c.n_acceso + c.n_cantiere + c.n_progetto;
+    return `<b>${c.comune} (${c.prov})</b><br>${righe(c)}<br><span class="grigio">${n} ${n > 1 ? "edifici o impianti" : "impianto"}` +
+      (c.ignoti ? `, ${c.ignoti} senza potenza dichiarata` : "") + `<br>${c.operatori}</span>`;
+  };
+  const cerchi = g.append("g").selectAll("circle").data(punti).join("circle")
+    .attr("class", (p) => (p.mw > 0 ? p.f : "ignota")).attr("cx", (p) => p.x).attr("cy", (p) => p.y)
+    .on("mousemove", (ev, p) => metti(ev, info(p.c))).on("mouseleave", via)
+    .on("click", (ev, p) => { metti(ev, info(p.c)); clearTimeout(cerchi._t); cerchi._t = setTimeout(via, 2500); });
+
+  // nomi dei comuni con più megawatt (gli altri compaiono ingrandendo)
+  const tot = (c) => c.acceso + c.cantiere + c.progetto;
+  const nomi = g.append("g").selectAll("text").data(LOMB.comuni.filter((c) => tot(c) >= 20)).join("text").attr("class", "nome")
+    .attr("x", (c) => proj([c.lon, c.lat])[0]).attr("y", (c) => proj([c.lon, c.lat])[1]).text((c) => c.comune);
+
+  function disegna() {
+    cerchi.classed("spento", (p) => !fasi.has(p.f)).attr("r", (p) => rS(p) / k).style("stroke-width", 1 / k);
+    const visibile = (c) => [...fasi].some((f) => c[f] > 0);
+    // nomi: dal comune con più MW in giù, si scrive solo se non si accavalla con un nome già scritto (conti in pixel sullo schermo)
+    const scritti = [];
+    const rMax = (c) => Math.max(0, ...[...fasi].filter((f) => c["n_" + f] > 0).map((f) => (c[f] > 0 ? Math.max(raggio(c[f]), 3) : 3)));
+    nomi.style("font-size", 12 / k + "px").style("stroke-width", 3 / k).attr("dx", (c) => (rMax(c) + 4) / k).attr("dy", 4 / k)
+      .style("display", (c) => {
+        if (!visibile(c)) return "none";
+        const [x, y] = proj([c.lon, c.lat]), x0 = x * k + rMax(c) + 4, y0 = y * k - 8;
+        const b = [x0 - 2, y0 - 2, x0 + c.comune.length * 6.6 + 2, y0 + 15];
+        if (scritti.some((a) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3])) return "none";
+        scritti.push(b); return null;
+      });
+    sigle.style("font-size", 13 / k + "px");
+    g.selectAll(".prov").style("stroke-width", 1.2 / k);
+    const vis = LOMB.comuni.filter(visibile), mw = d3.sum(LOMB.comuni, (c) => d3.sum([...fasi], (f) => c[f]));
+    const mp = d3.sum(LOMB.comuni.filter((c) => c.prov === "MI" || c.prov === "PV"), (c) => d3.sum([...fasi], (f) => c[f]));
+    document.getElementById("l-comuni").textContent = LOMB.comuni.length;
+    document.getElementById("l-mw").textContent = f0(mw);
+    document.getElementById("l-milano").textContent = mw ? Math.round(100 * mp / mw) + "%" : "-";
+  }
+  document.querySelectorAll("[data-fase-l]").forEach((b) => b.addEventListener("click", () => {
+    const f = b.dataset.faseL; fasi.has(f) ? fasi.delete(f) : fasi.add(f); b.setAttribute("aria-pressed", fasi.has(f)); disegna();
+  }));
+  const zoom = d3.zoom().scaleExtent([1, 12]).translateExtent([[0, 0], [W, H]])
+    .filter((ev) => ev.type === "wheel" ? ev.ctrlKey || ev.metaKey : ev.type.startsWith("touch") ? ev.touches.length > 1 || k > 1 : !ev.button)
+    .on("zoom", (ev) => { k = ev.transform.k; g.attr("transform", ev.transform); disegna();
+      svg.style("touch-action", k > 1 ? "none" : "pan-y"); document.getElementById("lz-tutto").disabled = k === 1; });
+  svg.call(zoom).on("dblclick.zoom", null).style("touch-action", "pan-y");
+  const [sx, sy] = proj([9.15, 45.38]), KS = 3.2;
+  document.getElementById("lz-piu").onclick = () => svg.transition().duration(400).call(zoom.scaleBy, 2);
+  document.getElementById("lz-meno").onclick = () => svg.transition().duration(400).call(zoom.scaleBy, .5);
+  document.getElementById("lz-sud").onclick = () => svg.transition().duration(700).call(zoom.transform, d3.zoomIdentity.translate(W / 2 - KS * sx, H / 2 - KS * sy).scale(KS));
+  document.getElementById("lz-tutto").onclick = () => svg.transition().duration(600).call(zoom.transform, d3.zoomIdentity);
+  if (location.hash.includes("sud-milano")) svg.call(zoom.transform, d3.zoomIdentity.translate(W / 2 - KS * sx, H / 2 - KS * sy).scale(KS));
+  disegna();
+})();
+
 // ---------- scenari: le stesse regole di R/12_calore_italia.R e viz/calore.html ----------
 // Per ogni quota di progetti (0-100%) si simulano 600 futuri: carico dei server, consumo degli impianti, potenza dei siti che non la
 // dichiarano (pescata fra i siti della stessa fase; per gli accesi riscalata perché la somma faccia il residuo Polimi),
@@ -376,15 +620,15 @@ if (location.hash.includes("solo-scenari")) document.body.classList.add("solo-sc
     .call(d3.axisLeft(y).ticks(6).tickSize(-(W - m.l - m.r))).call((g) => g.select(".domain").remove());
   svg.append("text").attr("x", m.l).attr("y", m.t - 8).text("TWh l'anno");
   svg.append("text").attr("x", W - m.r).attr("y", H - 6).attr("text-anchor", "end").text("progetti annunciati che si fanno davvero");
-  svg.append("path").datum(righe).attr("fill", "var(--progetto)").attr("fill-opacity", .22)
+  svg.append("path").datum(righe).attr("fill", "var(--rosso)").attr("fill-opacity", .14)
     .attr("d", d3.area().x((d) => x(d.pc)).y0((d) => y(d.p05)).y1((d) => y(d.p95)).curve(d3.curveMonotoneX));
-  svg.append("path").datum(righe).attr("fill", "none").attr("stroke", "#8a4300").attr("stroke-width", 2.5)
+  svg.append("path").datum(righe).attr("fill", "none").attr("stroke", "var(--rosso)").attr("stroke-width", 2.5)
     .attr("d", d3.line().x((d) => x(d.pc)).y((d) => y(d.med)).curve(d3.curveMonotoneX));
   svg.append("line").attr("x1", m.l).attr("x2", W - m.r).attr("y1", y(oggi)).attr("y2", y(oggi))
     .attr("stroke", "#111").attr("stroke-dasharray", "4 4");
   svg.append("text").attr("x", m.l + 6).attr("y", y(oggi) - 6).style("fill", "#111").text(`oggi, circa ${fmt0(oggi)} TWh`);
   const guida = svg.append("line").attr("y1", m.t).attr("y2", H - m.b).attr("stroke", "#111").attr("stroke-width", 1);
-  const punto = svg.append("circle").attr("r", 6).attr("fill", "#fff").attr("stroke", "#111").attr("stroke-width", 2);
+  const punto = svg.append("circle").attr("r", 6).attr("fill", "#fff").attr("stroke", "var(--rosso)").attr("stroke-width", 2.5);
   const etichetta = svg.append("text").style("fill", "#111").style("font-weight", 600).style("font-size", "14px")
     .style("stroke", "#fff").style("stroke-width", 5).style("stroke-linejoin", "round").style("paint-order", "stroke");
 
